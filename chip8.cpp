@@ -65,3 +65,59 @@ bool chip8::loadRom(const string& fileName){
     
         return true;
 }
+
+void chip8::cycle(){
+
+    uint16_t opcode = memory[pc] << 8 | memory[pc+1];
+    pc += 2;
+    uint8_t  x   = (opcode & 0x0F00) >> 8;
+    uint8_t  y   = (opcode & 0x00F0) >> 4;
+    uint8_t  n   = opcode & 0x000F;
+    uint8_t  nn  = opcode & 0x00FF;
+    uint16_t nnn = opcode & 0x0FFF;
+    
+    switch (opcode & 0xF000){
+
+        case 0x1000:
+        
+            pc = nnn;
+            break;
+
+        case 0x6000:
+
+            V[x] = nn;
+            break;
+
+        case 0x7000:
+        
+            V[x] += nn;
+            break;
+
+        case 0xA000:
+
+            I = nnn;
+            break;
+
+        case 0x0000:
+
+            switch (opcode & 0x00FF){
+
+                case 0x00E0:
+
+                    display.fill(0);
+                    break;
+                
+                case 0x00FF:
+
+                    pc = stack[--sp];
+                    break;
+            }
+        
+        case 0xD000: {
+
+            uint8_t xPos = V[x] % 64;
+            uint8_t yPos = V[y] % 32;
+            
+        }
+    }   
+}
