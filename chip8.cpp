@@ -107,17 +107,49 @@ void chip8::cycle(){
                     display.fill(0);
                     break;
                 
-                case 0x00FF:
+                case 0x00EE:
 
                     pc = stack[--sp];
                     break;
             }
+        break;
         
         case 0xD000: {
 
             uint8_t xPos = V[x] % 64;
             uint8_t yPos = V[y] % 32;
-            
+
+            V[0xF] = 0;
+
+            for(uint8_t row = 0; row < n; row++){
+
+                uint8_t spriteByte = memory[I + row];
+                uint8_t py = yPos + row;
+                if(yPos + row >= 32){
+
+                    break;
+                }
+
+                for(uint8_t col = 0; col < 8; col++){
+
+                    uint8_t px = xPos + col;
+                    if(px >= 64){
+
+                        break;
+                    }
+                    if (spriteByte & (0x80 >> col)) {
+
+                        uint32_t& pixel = display[py * 64 + px];
+
+                        if (pixel == 0xFFFFFFFF){
+
+                            V[0xF] = 1;
+                        }
+                        pixel ^= 0xFFFFFFFF;
+                    }
+                }
+            }
         }
+        break;
     }   
 }
