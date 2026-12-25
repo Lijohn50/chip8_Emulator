@@ -1,5 +1,6 @@
 #include "chip8.hpp"
 #include <fstream>
+#include<cstdlib>
 
 constexpr uint8_t FONTSET[80] = {
         0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -189,6 +190,174 @@ void chip8::cycle(){
 
               pc += 2;
             }
-            break; 
+            break;
+
+        case 0x8000:
+
+            switch(n){
+
+              case 0x0:
+
+                  V[x] = V[y];
+                  break;
+
+              case 0x1:
+
+                  V[x] |= V[y];
+                  break;
+
+              case 0x2:
+
+                  V[x] &= V[y];
+                  break;
+
+              case 0x3:
+
+                  V[x] ^= V[y];
+                  break;
+
+              case 0x4: {
+
+                  uint16_t sum = V[x] + V[y];
+                  V[x] = sum & 0xFF;
+                  V[0xF] = (sum > 255) ? 1 : 0;
+                  break;
+              }
+
+              case 0x5: {
+
+                  uint8_t flag = (V[x] >= V[y]) ? 1 : 0;
+                  V[x] -= V[y];
+                  V[0xF] = flag;
+                  break;
+
+              }
+
+              case 0x6: {
+
+                  uint8_t flag = V[x] & 0x1;
+                  V[x] >>= 1;
+                  V[0xF] = flag;
+                  break;
+                  
+              }
+
+              case 0x7: {
+
+                    uint8_t flag = (V[y] >= V[x]) ? 1 : 0;
+                    V[x] = V[y] - V[x];
+                    V[0xF] = flag;
+                    break;
+
+              }
+
+              case 0xE: {
+
+                    uint8_t flag = (V[x] & 0x80) >> 7;
+                    V[x] <<= 1;
+                    V[0xF] = flag;
+                    break;
+
+              }
+            }
+            break;
+
+        case 0xB000:
+
+            pc = nnn + V[0];
+            break;
+
+        case 0xC000:
+
+            V[x] = (rand() & 0xFF) & nn;
+            break;
+
+        case 0xE000:
+
+            switch(nn){
+
+              case 0x9E:
+                  
+                  if(keypad[V[x] & 0xF] != 0){
+
+                    pc += 2;
+                  }
+                  break;
+
+              case 0xA1:
+
+                  if(keypad[V[x] & 0xF] == 0){
+
+                    pc += 2;
+                  }
+                  break;
+            }
+            break;
+
+        case 0xF000:
+
+            switch(nn){
+
+              case 0x07:
+
+                  V[x] = delay_timer;
+                  break;
+              
+              case 0x0A: {
+
+                  bool keyPressed = false;
+                  for(uint8_t k = 0; k < 16; k++){
+
+                    if(keypad[k] != 0){
+
+                      V[x] = k;
+                      keyPressed = true;
+                      break;
+                    }
+                  }
+                  if(!keyPressed){
+
+                    pc -= 2;
+                  }
+                  break;
+              }
+
+              case 0x15:
+                    delay_timer = V[x];
+                    break;
+
+                case 0x18:
+                    sound_timer = V[x];
+                    break;
+
+                case 0x1E:
+                    I += V[x];
+                    break;
+
+                case 0x29:
+                    I = 0x050 + ((V[x] & 0xF) * 5);
+                    break;
+
+                case 0x33: {
+                    uint8_t value = V[x];
+                    memory[I]     = value / 100;
+                    memory[I + 1] = (value / 10) % 10;
+                    memory[I + 2] = value % 10;
+                    break;
+                }
+
+                case 0x55:
+                    for (uint8_t i = 0; i <= x; i++) {
+                        memory[I + i] = V[i];
+                    }
+                    break;
+
+                case 0x65:
+                    for (uint8_t i = 0; i <= x; i++) {
+                        V[i] = memory[I + i];
+                    }
+                    break;
+            }
+            break;
     }
 }
