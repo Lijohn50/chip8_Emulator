@@ -151,5 +151,44 @@ void chip8::cycle(){
             }
         }
         break;
-    }   
+
+        case 0x2000:
+            
+            stack[sp] = pc;
+            sp++;
+            pc = nnn;
+            break;
+
+        case 0x3000:
+
+            if(V[x] == nn){
+
+              pc += 2;
+            }
+            break;
+
+        case 0x4000:
+
+            if(V[x] != nn){
+
+              pc += 2;
+            }
+            break;
+
+        case 0x5000:
+
+            if(V[x] == V[y]){
+
+              pc += 2;
+            }
+            break;
+
+        case 0x9000:
+
+            if(V[x] != V[y]){
+
+              pc += 2;
+            }
+            break; 
+    }
 }

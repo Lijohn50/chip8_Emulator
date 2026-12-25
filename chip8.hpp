@@ -24,4 +24,5 @@ public:
     void reset();
     bool loadRom(const string& fileName);
     void cycle();
+
 };
